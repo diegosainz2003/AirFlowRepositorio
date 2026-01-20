@@ -2,10 +2,13 @@ from airflow import DAG
 from airflow.sensors.filesystem import FileSensor
 from airflow.operators.bash import BashOperator
 from datetime import datetime, timedelta
+import os
+
+os.environ["AIRFLOW_CONN_FS_DEFAULT"] = "fs:///"
 
 default_args = {
     "retries": 1,
-    "retry_delay": timedelta(minutes=2),
+    "retry_delay": timedelta(seconds=30),
 }
 
 with DAG(
@@ -21,6 +24,7 @@ with DAG(
     esperar_archivo = FileSensor(
         task_id="esperar_archivo",
         filepath="/opt/airflow/data/archivo_trigger.txt",
+        fs_conn_id="fs_default",
         poke_interval=10,
         timeout=200,
         mode="reschedule",
